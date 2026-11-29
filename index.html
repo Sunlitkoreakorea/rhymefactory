@@ -48,11 +48,14 @@ window.onYouTubeIframeAPIReady = function () {
   });
 };
 
-// 화면 어디든 처음 누르면 소리 켜기
+// 음소거로 돌던 중 화면 어디든 누르면 소리 켜기
 function sound() {
-  if (!ready) return;
-  player.unMute(); player.setVolume(100); player.playVideo();
+  if (!ready || !document.body.classList.contains("muted")) return;
   document.body.classList.remove("muted");
+  var t0 = player.getCurrentTime();
+  player.unMute(); player.setVolume(100); player.playVideo();
+  // 브라우저가 소리 켠 재생을 막아 영상이 멈추면 유튜브로 넘김
+  setTimeout(function () { if (player.getCurrentTime() - t0 < 0.3) go(); }, 1500);
 }
 ["pointerdown", "touchstart", "keydown"].forEach(function (t) {
   addEventListener(t, sound, { passive: true });
