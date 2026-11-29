@@ -8,11 +8,59 @@
 <meta property="og:title" content="Rhyme Factory">
 <meta property="og:description" content="한국어 라임 찾기, 운율 사전">
 <meta property="og:type" content="website">
-<script>location.replace("https://www.youtube.com/watch?v=dQw4w9WgXcQ");</script>
-<meta http-equiv="refresh" content="0; url=https://www.youtube.com/watch?v=dQw4w9WgXcQ">
-<style>html,body{margin:0;height:100%;background:#000}</style>
+<noscript><meta http-equiv="refresh" content="0; url=https://www.youtube.com/watch?v=dQw4w9WgXcQ"></noscript>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#p{position:fixed;inset:0;width:100%;height:100%;border:0}
+#tap{position:fixed;inset:0;z-index:2;cursor:pointer}
+#snd{position:fixed;right:18px;bottom:18px;z-index:3;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);display:none;place-items:center;pointer-events:none;animation:pulse 1.2s ease-in-out infinite}
+body.muted #snd{display:grid}
+@keyframes pulse{50%{transform:scale(1.15)}}
+</style>
 </head>
 <body>
-<noscript><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" style="color:#000">.</a></noscript>
+<div id="p"></div>
+<div id="tap"></div>
+<div id="snd"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="#fff"/><path d="m23 9-6 6M17 9l6 6"/></svg></div>
+<script>
+var V = "dQw4w9WgXcQ", WATCH = "https://www.youtube.com/watch?v=" + V;
+var player, ready = false, playing = false;
+function go() { location.replace(WATCH); }
+var bail = setTimeout(go, 8000); // 플레이어를 못 불러오면 유튜브로 보냄
+
+window.onYouTubeIframeAPIReady = function () {
+  player = new YT.Player("p", {
+    videoId: V,
+    playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0, loop: 1, playlist: V,
+                  disablekb: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
+    events: {
+      onReady: function (e) {
+        clearTimeout(bail); ready = true;
+        e.target.unMute(); e.target.setVolume(100); e.target.playVideo();
+        // 소리 있는 자동 재생이 막히면 음소거로라도 바로 틀기
+        setTimeout(function () {
+          if (!playing) { player.mute(); player.playVideo(); document.body.classList.add("muted"); }
+        }, 1500);
+      },
+      onStateChange: function (e) { if (e.data === 1) playing = true; },
+      onError: go
+    }
+  });
+};
+
+// 화면 어디든 처음 누르면 소리 켜기
+function sound() {
+  if (!ready) return;
+  player.unMute(); player.setVolume(100); player.playVideo();
+  document.body.classList.remove("muted");
+}
+["pointerdown", "touchstart", "keydown"].forEach(function (t) {
+  addEventListener(t, sound, { passive: true });
+});
+window.__rr = function () {
+  return player && player.getPlayerState ? { state: player.getPlayerState(), muted: player.isMuted(), icon: document.body.classList.contains("muted") } : "not ready";
+};
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
