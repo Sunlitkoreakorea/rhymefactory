@@ -24,7 +24,7 @@ body.muted #snd{display:grid}
 <div id="snd"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="#fff"/><path d="m23 9-6 6M17 9l6 6"/></svg></div>
 <script>
 var V = "dQw4w9WgXcQ", WATCH = "https://www.youtube.com/watch?v=" + V;
-var player, ready = false, playing = false;
+var player, ready = false;
 function go() { location.replace(WATCH); }
 var bail = setTimeout(go, 8000); // 플레이어를 못 불러오면 유튜브로 보냄
 
@@ -37,12 +37,11 @@ window.onYouTubeIframeAPIReady = function () {
       onReady: function (e) {
         clearTimeout(bail); ready = true;
         e.target.unMute(); e.target.setVolume(100); e.target.playVideo();
-        // 소리 있는 자동 재생이 막히면 음소거로라도 바로 틀기
+        // 소리 있는 자동 재생이 막혀 시간이 안 흐르면 음소거로라도 바로 틀기
         setTimeout(function () {
-          if (!playing) { player.mute(); player.playVideo(); document.body.classList.add("muted"); }
+          if (player.getCurrentTime() < 0.05) { player.mute(); player.playVideo(); document.body.classList.add("muted"); }
         }, 1500);
       },
-      onStateChange: function (e) { if (e.data === 1) playing = true; },
       onError: go
     }
   });
